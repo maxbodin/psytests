@@ -7,6 +7,69 @@ const errorBanner = document.getElementById('error-banner');
 const resultCard = document.getElementById('result-card');
 const chartPreview = document.getElementById('chart-preview');
 const downloadBtn = document.getElementById('download-btn');
+const loadingCard = document.getElementById('loading-card');
+const loadingFill = document.getElementById('loading-fill');
+const loadingStatus = document.getElementById('loading-status');
+const submitButton = form.querySelector('button[type="submit"]');
+
+let loadingInterval = null;
+let loadingProgress = 0;
+
+function scrollToElement(element) {
+    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function setLoadingProgress(progressValue) {
+    loadingProgress = Math.max(0, Math.min(100, progressValue));
+    loadingFill.style.width = `${loadingProgress}%`;
+    loadingFill.parentElement.setAttribute('aria-valuenow', String(Math.round(loadingProgress)));
+    loadingStatus.textContent = `Génération du graphe... ${Math.round(loadingProgress)}%`;
+}
+
+function stopLoadingTimer() {
+    if (!loadingInterval) {
+        return;
+    }
+
+    clearInterval(loadingInterval);
+    loadingInterval = null;
+}
+
+function startLoadingState() {
+    stopLoadingTimer();
+    loadingCard.hidden = false;
+    setLoadingProgress(8);
+    submitButton.disabled = true;
+    submitButton.textContent = 'Génération...';
+    scrollToElement(loadingCard);
+
+    loadingInterval = setInterval(() => {
+        if (loadingProgress >= 92) {
+            return;
+        }
+        setLoadingProgress(loadingProgress + 4);
+    }, 170);
+}
+
+function completeLoadingState() {
+    stopLoadingTimer();
+    setLoadingProgress(100);
+    loadingStatus.textContent = 'Graphe prêt.';
+
+    setTimeout(() => {
+        loadingCard.hidden = true;
+        setLoadingProgress(0);
+    }, 220);
+}
+
+function resetLoadingState() {
+    stopLoadingTimer();
+    loadingCard.hidden = true;
+    setLoadingProgress(0);
+    loadingStatus.textContent = 'Préparation du graphe...';
+    submitButton.disabled = false;
+    submitButton.textContent = 'Générer le graphe';
+}
 
 function showError(message) {
     errorBanner.textContent = message;
@@ -103,6 +166,8 @@ addSectionBtn.addEventListener('click', () => {
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
     clearError();
+    startLoadingState();
+    resultCard.hidden = true;
 
     try {
         const payload = collectPayload();
@@ -112,7 +177,12 @@ form.addEventListener('submit', async (event) => {
         downloadBtn.href = data.downloadUrl;
         downloadBtn.download = data.filename;
         resultCard.hidden = false;
+        completeLoadingState();
+        submitButton.disabled = false;
+        submitButton.textContent = 'Générer le graphe';
+        scrollToElement(resultCard);
     } catch (error) {
+        resetLoadingState();
         showError(error.message);
     }
 });

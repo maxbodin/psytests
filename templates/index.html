@@ -22,6 +22,14 @@
     </form>
 </section>
 
+<section class="card" id="loading-card" hidden>
+    <h2>Génération en cours</h2>
+    <p class="loading-hint" id="loading-status">Préparation du graphe...</p>
+    <div class="loading-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progression de génération">
+        <div class="loading-fill" id="loading-fill"></div>
+    </div>
+</section>
+
 <section class="card" id="result-card" hidden>
     <div class="result-header">
         <h2>Graphe généré</h2>
