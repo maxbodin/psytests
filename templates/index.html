@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}PsyTests - Générateur de graphes{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>Paramètres du graphe</h2>
+    <form id="chart-form" class="chart-form">
+        <label for="chart-title">Titre du graphe</label>
+        <input id="chart-title" name="title" type="text" value="Profil des notes standard des subtests" maxlength="120" required>
+
+        <div class="section-header">
+            <h3>Sections</h3>
+            <button type="button" class="btn btn-secondary" id="add-section-btn">+ Ajouter une section</button>
+        </div>
+
+        <div id="sections-container"></div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Générer le graphe</button>
+        </div>
+    </form>
+</section>
+
+<section class="card" id="result-card" hidden>
+    <div class="result-header">
+        <h2>Graphe généré</h2>
+        <a id="download-btn" class="btn btn-primary" href="#" download>Télécharger en PNG</a>
+    </div>
+    <img id="chart-preview" alt="Generated chart preview">
+</section>
+
+<template id="section-template">
+    <div class="section-block">
+        <div class="section-toolbar">
+            <label>
+                <input type="text" class="section-name" maxlength="80" required>
+            </label>
+            <button type="button" class="btn btn-danger remove-section-btn">Supprimer</button>
+        </div>
+        <div class="tests-container"></div>
+        <button type="button" class="btn btn-secondary add-test-btn">+ Ajouter un test</button>
+    </div>
+</template>
+
+<template id="test-template">
+    <div class="test-row">
+        <input type="text" class="test-name" placeholder="Test name" maxlength="30" required>
+        <input type="number" class="test-score" min="0" max="20" step="0.1" placeholder="Score" required>
+        <button type="button" class="btn btn-danger remove-test-btn">Supprimer</button>
+    </div>
+</template>
+
+<p class="error-banner" id="error-banner" hidden></p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}
+
