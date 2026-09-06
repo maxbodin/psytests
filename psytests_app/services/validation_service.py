@@ -23,8 +23,8 @@ def _as_score(value: object, field_name: str) -> float:
     except (TypeError, ValueError) as exc:
         raise ValidationError(f"{field_name} must be a number.") from exc
 
-    if not 0 <= score <= 20:
-        raise ValidationError(f"{field_name} must be between 0 and 20.")
+    if not 0 <= score <= 50:
+        raise ValidationError(f"{field_name} must be between 0 and 50.")
     return score
 
 

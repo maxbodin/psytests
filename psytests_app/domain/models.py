@@ -18,4 +18,4 @@ class ChartRequest:
     title: str
     sections: list[Section]
     min_score: float = 0.0
-    max_score: float = 20.0
+    max_score: float = 50.0
