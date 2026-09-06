@@ -87,6 +87,9 @@ function createTestRow(name = '', score = '') {
 
     row.querySelector('.test-name').value = name;
     row.querySelector('.test-score').value = score;
+    row.querySelector('.test-score').addEventListener('input', () => {
+        updateChartMaxScore();
+    });
 
     row.querySelector('.remove-test-btn').addEventListener('click', () => {
         const testsContainer = row.closest('.tests-container');
@@ -125,6 +128,24 @@ function createSection(name = '', tests = [{ name: '', score: '' }]) {
     return section;
 }
 
+function updateChartMaxScore() {
+    const maxScoreField = document.getElementById('chart-max-score');
+    const values = Array.from(document.querySelectorAll('.test-score'))
+        .map((input) => Number.parseFloat(input.value))
+        .filter((value) => Number.isFinite(value));
+
+    if (!values.length || !maxScoreField) {
+        return;
+    }
+
+    const maxEnteredScore = Math.max(...values);
+    const currentMaxValue = Number.parseFloat(maxScoreField.value);
+
+    if (!Number.isFinite(currentMaxValue) || maxEnteredScore > currentMaxValue) {
+        maxScoreField.value = String(maxEnteredScore);
+    }
+}
+
 function collectPayload() {
     const sections = Array.from(document.querySelectorAll('.section-block')).map((sectionEl) => {
         const sectionName = sectionEl.querySelector('.section-name').value.trim();
@@ -141,6 +162,8 @@ function collectPayload() {
 
     return {
         title: document.getElementById('chart-title').value.trim(),
+        min_score: Number(document.getElementById('chart-min-score').value),
+        max_score: Number(document.getElementById('chart-max-score').value),
         sections,
     };
 }

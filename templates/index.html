@@ -16,6 +16,14 @@
 
         <div id="sections-container"></div>
 
+        <div class="graph-range">
+            <label for="chart-min-score">Score minimum</label>
+            <input id="chart-min-score" name="min_score" type="number" min="0" max="100" step="1" value="0" required>
+
+            <label for="chart-max-score">Score maximum</label>
+            <input id="chart-max-score" name="max_score" type="number" min="1" max="100" step="1" value="20" required>
+        </div>
+
         <div class="actions">
             <button type="submit" class="btn btn-primary">Générer le graphe</button>
         </div>

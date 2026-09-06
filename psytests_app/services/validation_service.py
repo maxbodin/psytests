@@ -17,14 +17,16 @@ def _as_clean_str(value: object, field_name: str, max_length: int = 80) -> str:
     return cleaned
 
 
-def _as_score(value: object, field_name: str) -> float:
+def _as_score(value: object, field_name: str, *, minimum: float = 0.0, maximum: float | None = None) -> float:
     try:
         score = float(value)
     except (TypeError, ValueError) as exc:
         raise ValidationError(f"{field_name} must be a number.") from exc
 
-    if not 0 <= score <= 50:
-        raise ValidationError(f"{field_name} must be between 0 and 50.")
+    if not minimum <= score:
+        raise ValidationError(f"{field_name} must be at least {minimum}.")
+    if maximum is not None and score > maximum:
+        raise ValidationError(f"{field_name} must be at most {maximum}.")
     return score
 
 
@@ -33,6 +35,11 @@ def parse_chart_request(payload: object) -> ChartRequest:
         raise ValidationError("Payload must be a JSON object.")
 
     title = _as_clean_str(payload.get('title', 'Profil des notes standard des subtests'), 'title', 120)
+    min_score = _as_score(payload.get('min_score', 0), 'min_score', minimum=0.0)
+    max_score = _as_score(payload.get('max_score', 20), 'max_score', minimum=min_score + 0.1)
+    if min_score >= max_score:
+        raise ValidationError('max_score must be greater than min_score.')
+
     raw_sections = payload.get('sections')
 
     if not isinstance(raw_sections, list) or not raw_sections:
@@ -63,10 +70,12 @@ def parse_chart_request(payload: object) -> ChartRequest:
             score = _as_score(
                 raw_test.get('score'),
                 f'test {test_name} score in section "{section_name}"',
+                minimum=min_score,
+                maximum=max_score,
             )
             tests.append(TestScore(name=test_name, score=score))
 
         sections.append(Section(name=section_name, tests=tests))
 
-    return ChartRequest(title=title, sections=sections)
+    return ChartRequest(title=title, sections=sections, min_score=min_score, max_score=max_score)
 
